@@ -15,7 +15,7 @@ const About = () => {
     const btn =useMatches({
         xs:'xs',
         sm:'sm',
-        md:'md',
+        md:'md', 
         lg:'lg'
     })
     return (
