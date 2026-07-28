@@ -3,8 +3,12 @@ const nodemailer = require("nodemailer");
 /**
  * POST /contact
  * Body: { name, email, phone, message }
- * Sends email via Nodemailer (no database).
  */
+const {
+  createTransporter,
+  getEmailConfig,
+} = require("../utils/mailer");
+
 const sendEmail = async (req, res) => {
   const { name, email, phone, message } = req.body;
 
@@ -15,17 +19,15 @@ const sendEmail = async (req, res) => {
     });
   }
 
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+  const { emailUser } = getEmailConfig();
+  if (!emailUser || !process.env.EMAIL_PASS) {
     console.error("EMAIL_USER / EMAIL_PASS are not set");
     return res.status(503).json({
       success: false,
-      message: "Email service is not configured",
+      message: "Email service is not configured on the server.",
     });
   }
 
-  // Gmail App Passwords are often copied with spaces — remove them
-  const emailUser = String(process.env.EMAIL_USER).trim();
-  const emailPass = String(process.env.EMAIL_PASS).replace(/\s+/g, "");
   const toAddress = (
     process.env.EMAIL_TO ||
     process.env.EMAIL_USER_MY ||
@@ -33,15 +35,8 @@ const sendEmail = async (req, res) => {
   ).trim();
 
   try {
-    const transporter = nodemailer.createTransport({
-      host: "smtp.gmail.com",
-      port: 465,
-      secure: true,
-      auth: {
-        user: emailUser,
-        pass: emailPass,
-      },
-    });
+    const transporter = createTransporter();
+    await transporter.verify();
 
     const mailOptions = {
       from: `"Portfolio Contact" <${emailUser}>`,
@@ -68,13 +63,22 @@ const sendEmail = async (req, res) => {
     await transporter.sendMail(mailOptions);
     res.status(200).json({ success: true, message: "Message sent successfully!" });
   } catch (error) {
-    console.error("Error sending email:", error);
-    const isAuth = error && (error.code === "EAUTH" || error.responseCode === 535);
+    console.error("Error sending contact email:", error);
+
+    if (error.code === "EMAIL_NOT_CONFIGURED") {
+      return res.status(503).json({
+        success: false,
+        message: "Email service is not configured on the server.",
+      });
+    }
+
+    const isAuth =
+      error && (error.code === "EAUTH" || error.responseCode === 535);
     res.status(500).json({
       success: false,
       message: isAuth
-        ? "Gmail login failed. Use a Google App Password (16 chars, no spaces) in EMAIL_PASS."
-        : "Error sending message",
+        ? "Gmail login failed. Check EMAIL_USER and EMAIL_PASS (Google App Password, no spaces)."
+        : "Error sending message. Please try again later.",
     });
   }
 };

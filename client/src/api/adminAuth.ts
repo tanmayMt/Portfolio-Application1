@@ -1,11 +1,8 @@
 import axios from "axios";
-
-function apiBase(): string {
-  return (process.env.REACT_APP_API_URL || "http://localhost:9004").replace(/\/$/, "");
-}
+import { getApiBase } from "./config";
 
 export async function requestAdminOtp(password: string) {
-  const response = await axios.post(`${apiBase()}/admin/otp/request`, { password });
+  const response = await axios.post(`${getApiBase()}/admin/otp/request`, { password });
   return response.data as {
     success: boolean;
     message: string;
@@ -14,7 +11,7 @@ export async function requestAdminOtp(password: string) {
 }
 
 export async function verifyAdminOtp(challengeId: string, otp: string) {
-  const response = await axios.post(`${apiBase()}/admin/otp/verify`, {
+  const response = await axios.post(`${getApiBase()}/admin/otp/verify`, {
     challengeId,
     otp,
   });

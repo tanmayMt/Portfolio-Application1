@@ -5,6 +5,7 @@ import { IconArrowRight, IconTopologyStar3 } from "@tabler/icons-react";
 import { validateForm } from "./Validation";
 import axios from "axios";
 import toast from "react-hot-toast";
+import { getApiBase } from "../api/config";
 import { useContent } from "../context/ContentContext";
 import { getSocialIcon } from "../utils/socialIcons";
 
@@ -47,11 +48,7 @@ const Contact = () => {
 
     setSending(true);
     try {
-      const apiBase = (process.env.REACT_APP_API_URL || "http://localhost:9004").replace(
-        /\/$/,
-        ""
-      );
-      const response = await axios.post(`${apiBase}/contact`, formData);
+      const response = await axios.post(`${getApiBase()}/contact`, formData);
 
       if (response.status === 200) {
         toast.success("Message sent successfully!");
@@ -59,9 +56,19 @@ const Contact = () => {
       }
     } catch (error: unknown) {
       console.error("Error sending request:", error);
-      const axiosErr = error as { response?: { data?: { message?: string } } };
-      const msg =
-        axiosErr.response?.data?.message || "Error sending message. Please try again.";
+      const axiosErr = error as {
+        response?: { data?: { message?: string }; status?: number };
+        message?: string;
+      };
+      const serverMsg = axiosErr.response?.data?.message;
+      const status = axiosErr.response?.status;
+      let msg = serverMsg || "Error sending message. Please try again.";
+      if (!axiosErr.response) {
+        msg =
+          "Cannot reach the server. Check that the backend is running and REACT_APP_API_URL is set correctly.";
+      } else if (status === 403 || status === 500 && !serverMsg) {
+        msg = serverMsg || "Server error. Check backend logs and CORS/EMAIL settings.";
+      }
       toast.error(msg);
     } finally {
       setSending(false);

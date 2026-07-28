@@ -6,26 +6,32 @@ require("dotenv").config();
 
 const app = express();
 
-// CORS — local + production (set CLIENT_URL on host)
-const allowedOrigins = [
+const staticOrigins = [
   "https://portfolio-application1.vercel.app",
   "http://localhost:3000",
   "http://127.0.0.1:3000",
   process.env.CLIENT_URL,
 ].filter(Boolean);
 
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+  const normalized = origin.replace(/\/$/, "");
+  if (staticOrigins.includes(normalized)) return true;
+  // Any Vercel preview or production deployment
+  if (/^https:\/\/([a-z0-9-]+\.)*vercel\.app$/i.test(normalized)) return true;
+  return false;
+}
+
 const corsOptions = {
   origin: (origin, callback) => {
-    const normalizedOrigin = origin ? origin.replace(/\/$/, "") : origin;
-    const isAllowed = !normalizedOrigin || allowedOrigins.includes(normalizedOrigin);
-
-    if (isAllowed) {
+    if (isAllowedOrigin(origin)) {
       callback(null, true);
     } else {
-      callback(new Error("Not allowed by CORS"));
+      console.warn("CORS blocked origin:", origin);
+      callback(null, false);
     }
   },
-  methods: "GET,POST,PUT,DELETE",
+  methods: "GET,POST,PUT,DELETE,OPTIONS",
   credentials: true,
 };
 
@@ -45,4 +51,6 @@ app.use("/contact", contactRoutes);
 app.use("/admin", adminRoutes);
 
 const PORT = process.env.PORT || 9004;
-app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+app.listen(PORT, "0.0.0.0", () =>
+  console.log(`Server running on http://localhost:${PORT}`)
+);

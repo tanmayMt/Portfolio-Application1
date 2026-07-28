@@ -39,7 +39,9 @@ npm run server
 
 Server: http://localhost:9004
 
-Copy `server/.env.example` to `server/.env` and set Gmail App Password vars. Set `CLIENT_URL=http://localhost:3000` and `REACT_APP_API_URL=http://localhost:9004` in `client/.env`.
+Copy `server/.env.example` to `server/.env` and set Gmail App Password vars. Set `CLIENT_URL` to your frontend URL (e.g. `https://portfolio-application1.vercel.app` or `http://localhost:3000`).
+
+**Vercel:** add environment variable `REACT_APP_API_URL` = your deployed server URL (e.g. `https://your-app.onrender.com`), then redeploy.
 
 Admin login requires password + email OTP (sent to `ADMIN_OTP_EMAIL`, default `tanmoy587d@gmail.com`). Set `ADMIN_PASSWORD` in `server/.env`.
 
