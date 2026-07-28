@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const contactRoutes = require("./routes/contactRoutes");
+const adminRoutes = require("./routes/adminRoutes");
 require("dotenv").config();
 
 const app = express();
@@ -41,6 +42,7 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/contact", contactRoutes);
+app.use("/admin", adminRoutes);
 
 const PORT = process.env.PORT || 9004;
 app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));

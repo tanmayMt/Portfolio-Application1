@@ -1,46 +1,53 @@
-# Getting Started with Create React App
+# Portfolio — client + server
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## Install
 
-## Available Scripts
+```bash
+cd client && npm install
+cd server && npm install
+```
 
-In the project directory, you can run:
+Or from the project root:
 
-### `npm start`
+```bash
+npm install --prefix client
+npm install --prefix server
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## Run frontend (client)
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+```bash
+cd client
+npm start
+```
 
-### `npm test`
+- Site: http://localhost:3000
+- Admin: http://localhost:3000/admin
+- Default password: `admin123` (set `REACT_APP_ADMIN_PASSWORD` in `client/.env`)
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Portfolio content is stored in browser localStorage (no database). Admin can replace profile photo and CV PDF from the **info** tab.
 
-### `npm run build`
+## Run backend (server)
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Contact form only — Nodemailer, no database.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```bash
+cd server
+cp .env.example .env
+npm run server
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Server: http://localhost:9004
 
-### `npm run eject`
+Copy `server/.env.example` to `server/.env` and set Gmail App Password vars. Set `CLIENT_URL=http://localhost:3000` and `REACT_APP_API_URL=http://localhost:9004` in `client/.env`.
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+Admin login requires password + email OTP (sent to `ADMIN_OTP_EMAIL`, default `tanmoy587d@gmail.com`). Set `ADMIN_PASSWORD` in `server/.env`.
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Project structure
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+```
+Portfolio-Application1/
+├── client/          React frontend (Create React App)
+├── server/          Express API (contact email)
+└── README.md
+```

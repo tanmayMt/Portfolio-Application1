@@ -1,11 +1,17 @@
-# Frontend
-npm start
+# Client (frontend)
 
-# Backend (contact form via Nodemailer — no database)
-cd server
-# copy .env.example to .env and set EMAIL_USER / EMAIL_PASS / EMAIL_TO
+cd client
 npm install
 npm start
 
-# Frontend API URL (optional .env in project root):
-# REACT_APP_API_URL=http://localhost:9004
+# Site:  http://localhost:3000
+# Admin: http://localhost:3000/admin
+
+# --- Server (backend) — separate terminal ---
+
+cd server
+npm install
+copy .env.example .env
+npm run server
+
+# API: http://localhost:9004
