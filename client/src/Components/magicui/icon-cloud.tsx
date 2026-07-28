@@ -33,7 +33,6 @@ export const cloudProps: Omit<ICloud, "children"> = {
     outlineColour: "#0000",
     maxSpeed: 0.07,
     minSpeed: 0.05,
-    // dragControl: false,
   },
 };
 
@@ -80,10 +79,8 @@ export default function IconCloud({ iconSlugs }: DynamicCloudProps) {
   }, [data, theme]);
 
   return (
-    // @ts-ignore
-    <Cloud {...cloudProps}>
-            // @ts-ignore
-      <>{renderedIcons}</>
+    <Cloud {...(cloudProps as any)}>
+      {renderedIcons as any}
     </Cloud>
   );
 }
