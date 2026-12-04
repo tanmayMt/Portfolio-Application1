@@ -3,12 +3,12 @@ Portfolio-Application1/
 │   ├── public/             Static assets (Resume.pdf, favicons, etc.)
 │   ├── src/                React source
 │   ├── package.json
-│   └── .env.example
+│   └── .env
 ├── server/                 Backend (Express + Nodemailer)
 │   ├── controllers/
 │   ├── routes/
 │   ├── server.js
 │   ├── package.json
-│   └── .env.example
+│   └── .env
 ├── README.md
 └── Run_Project

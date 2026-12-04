@@ -33,13 +33,12 @@ Express API: contact form (Nodemailer), admin OTP auth, and portfolio content JS
 
 ```bash
 cd server
-cp .env.example .env
 npm run server
 ```
 
 Server: http://localhost:9004
 
-Copy `server/.env.example` to `server/.env` and set Gmail App Password vars. Set `CLIENT_URL` to your frontend URL (e.g. `https://portfolio-application1.vercel.app` or `http://localhost:3000`).
+Configure Gmail App Password vars in `server/.env`. Set `CLIENT_URL` to your frontend URL (e.g. `https://portfolio-application1.vercel.app` or `http://localhost:3000`).
 
 **Vercel:** add environment variable `REACT_APP_API_URL` = your deployed server URL (e.g. `https://your-app.onrender.com`), then redeploy.
 

@@ -11,7 +11,6 @@ npm start
 
 cd server
 npm install
-copy .env.example .env
 npm run server
 
 # API: http://localhost:9004
