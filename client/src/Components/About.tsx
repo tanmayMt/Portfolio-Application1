@@ -8,7 +8,7 @@ import { NeonGradientCard } from "./magicui/neon-gradient-card";
 import { useContent } from "../context/ContentContext";
 import { resolveMedia, resolveResumeUrl } from "../utils/media";
 const About = () => {
-    const { content } = useContent();
+    const content = useContent();
     const Info = content.info;
     const resumeUrl = resolveResumeUrl(Info.resumeUrl);
     const [opened, { open, close }] = useDisclosure(false);

@@ -3,7 +3,7 @@ import IconCloud from "./magicui/icon-cloud";
 import { useContent } from "../context/ContentContext";
 
 export function Loader() {
-  const { content } = useContent();
+  const content = useContent();
   return (
     <div className="relative flex h-full w-full animate-[ping_1.5s_ease-in-out_1_4.5s] items-center justify-center">
       <IconCloud iconSlugs={content.slugs} />

@@ -4,6 +4,7 @@ const {
   getAdminOtpEmail,
 } = require("../utils/mailer");
 const otpStore = require("../utils/otpStore");
+const sessionStore = require("../utils/sessionStore");
 
 function getAdminPassword() {
   return process.env.ADMIN_PASSWORD || "admin123";
@@ -101,10 +102,26 @@ const verifyOtp = async (req, res) => {
     });
   }
 
+  const token = sessionStore.createSession();
+
   res.status(200).json({
     success: true,
     message: "Login successful",
+    token,
   });
 };
 
-module.exports = { requestOtp, verifyOtp };
+/**
+ * POST /admin/logout
+ * Authorization: Bearer <token>
+ */
+const logout = (req, res) => {
+  const header = req.headers.authorization || "";
+  const parts = header.split(" ");
+  if (parts.length === 2 && /^bearer$/i.test(parts[0])) {
+    sessionStore.revokeSession(parts[1].trim());
+  }
+  res.status(200).json({ success: true, message: "Logged out." });
+};
+
+module.exports = { requestOtp, verifyOtp, logout };

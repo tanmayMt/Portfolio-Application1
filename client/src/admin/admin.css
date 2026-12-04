@@ -1,0 +1,99 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.admin-root {
+  --admin-bg: #0f172a;
+  --admin-surface: #1e293b;
+  --admin-border: #334155;
+  --admin-text: #e2e8f0;
+  --admin-muted: #94a3b8;
+  --admin-accent: #3b82f6;
+  --admin-accent-hover: #2563eb;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: var(--admin-text);
+  background: var(--admin-bg);
+  min-height: 100vh;
+}
+
+.admin-sidebar {
+  background: #0b1220;
+  border-right: 1px solid var(--admin-border);
+}
+
+.admin-card {
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+}
+
+.admin-input {
+  width: 100%;
+  background: #0f172a;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  color: var(--admin-text);
+  font-size: 0.875rem;
+}
+
+.admin-input:focus {
+  outline: none;
+  border-color: var(--admin-accent);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+}
+
+.admin-btn-primary {
+  background: var(--admin-accent);
+  color: white;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.admin-btn-primary:hover {
+  background: var(--admin-accent-hover);
+}
+
+.admin-btn-ghost {
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  color: var(--admin-muted);
+}
+
+.admin-btn-ghost:hover {
+  border-color: var(--admin-accent);
+  color: var(--admin-text);
+}
+
+.admin-table th {
+  text-align: left;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--admin-muted);
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #1e293b;
+  vertical-align: middle;
+}
+
+.cms-editable-wrap {
+  position: relative;
+  border-radius: 8px;
+}
+
+.cms-editable-wrap.is-editable:hover {
+  outline: 2px dashed #3b82f6;
+  outline-offset: 4px;
+}
+
+.cms-editable-wrap.is-selected {
+  outline: 2px solid #3b82f6;
+  outline-offset: 4px;
+}

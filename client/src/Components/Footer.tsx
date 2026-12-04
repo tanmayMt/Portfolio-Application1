@@ -4,7 +4,8 @@ import { useContent } from "../context/ContentContext";
 import { getSocialIcon } from "../utils/socialIcons";
 
 const Footer = () => {
-  const { content } = useContent();
+  const content = useContent();
+  const visibleSocial = content.socialLinks.filter((link) => !link.hidden);
   const Info = content.info;
   const [currentTime, setCurrentTime] = useState(new Date());
 
@@ -29,7 +30,7 @@ const Footer = () => {
     second: "2-digit",
   });
 
-  const socialIcons = content.socialLinks.map((socialLink, index) => {
+  const socialIcons = visibleSocial.map((socialLink, index) => {
     const Icon = getSocialIcon(socialLink.icon);
     return <a key={index} href={`${socialLink.link}`} target="_blank" rel="noopener noreferrer" className="font-mono text-lg  hover:text-primaryColor hover:scale-105 transition transform duration-300 ease-in-out">
       <Icon stroke={1.5} size={25} />

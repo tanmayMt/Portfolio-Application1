@@ -1,7 +1,7 @@
 import { useContent } from "../context/ContentContext";
 
 const Mail=()=>{
-    const { content } = useContent();
+    const content = useContent();
     const email = content.info.email;
     return <div className="flex md-mx:hidden text-textColor items-center gap-10 fixed bottom-32 -right-48 rotate-90">
         <div className="flex" data-aos-duration="800" data-aos="fade-down-left">

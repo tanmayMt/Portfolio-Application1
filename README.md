@@ -25,11 +25,11 @@ npm start
 - Admin: http://localhost:3000/admin
 - Default password: `admin123` (set `REACT_APP_ADMIN_PASSWORD` in `client/.env`)
 
-Portfolio content is stored in browser localStorage (no database). Admin can replace profile photo and CV PDF from the **info** tab.
+Portfolio content is persisted on the server at `GET /content` (public read) and `PUT /content` (admin auth). The admin CMS at `/admin` supports drafts in browser localStorage until you **Publish**. Admin can manage profile, projects, technologies, experience, education, social links, and navigation.
 
 ## Run backend (server)
 
-Contact form only — Nodemailer, no database.
+Express API: contact form (Nodemailer), admin OTP auth, and portfolio content JSON (`server/data/portfolio-content.json`).
 
 ```bash
 cd server
@@ -50,6 +50,6 @@ Admin login requires password + email OTP (sent to `ADMIN_OTP_EMAIL`, default `t
 ```
 Portfolio-Application1/
 ├── client/          React frontend (Create React App)
-├── server/          Express API (contact email)
+├── server/          Express API (contact, admin auth, content)
 └── README.md
 ```

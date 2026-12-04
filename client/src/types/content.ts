@@ -1,9 +1,13 @@
 export type SocialLink = {
+  id?: string;
+  hidden?: boolean;
   link: string;
   icon: "linkedin" | "github" | "gmail" | "phone" | "instagram" | "leetcode";
 };
 
 export type ProjectItem = {
+  id?: string;
+  hidden?: boolean;
   title: string;
   desc: string;
   image: string;
@@ -24,6 +28,8 @@ export type TechnologyItem = {
 };
 
 export type ExperienceItem = {
+  id?: string;
+  hidden?: boolean;
   role: string;
   company: string;
   date: string;
@@ -32,12 +38,23 @@ export type ExperienceItem = {
 };
 
 export type EducationItem = {
+  id?: string;
+  hidden?: boolean;
   degree: string;
   university: string;
   year: string;
   dgpa?: string;
   percentage?: string;
 };
+
+export const DEFAULT_NAVIGATION = [
+  "About",
+  "Education",
+  "Skills",
+  "Projects",
+  "Experience",
+  "Contact",
+] as const;
 
 export type PortfolioContent = {
   info: {
@@ -48,6 +65,7 @@ export type PortfolioContent = {
     profileImage: string;
     resumeUrl: string;
   };
+  navigation: string[];
   projects: ProjectItem[];
   technologies: TechnologyItem[];
   socialLinks: SocialLink[];

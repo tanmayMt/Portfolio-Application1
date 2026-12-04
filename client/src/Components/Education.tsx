@@ -73,6 +73,8 @@
 import { Timeline, useMatches } from "@mantine/core";
 import { IconSchool } from "@tabler/icons-react";
 import { useContent } from "../context/ContentContext";
+import { isItemVisible } from "../utils/visibility";
+import { useEditMode } from "../admin/visual/EditModeContext";
 
 const TimelineItem = (items: any) => {
     const size = useMatches({
@@ -111,8 +113,9 @@ const TimelineItem = (items: any) => {
 };
 
 const Education = () => {
-    const { content } = useContent();
-    const EducationInfo = content.education;
+    const content = useContent();
+    const { editMode } = useEditMode();
+    const EducationInfo = content.education.filter((item) => isItemVisible(item, editMode));
     const size = useMatches({
         xs: 15,
         md: 20,

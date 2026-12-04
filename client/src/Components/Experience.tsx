@@ -1,6 +1,8 @@
 import { Timeline, useMatches } from "@mantine/core";
 import { IconBriefcaseFilled } from "@tabler/icons-react";
 import { useContent } from "../context/ContentContext";
+import { isItemVisible } from "../utils/visibility";
+import { useEditMode } from "../admin/visual/EditModeContext";
 
 const TimelineItem = (items: any) => {
     const size=useMatches({
@@ -33,8 +35,9 @@ const TimelineItem = (items: any) => {
 }
 
 const Experience = () => {
-    const { content } = useContent();
-    const ExperienceInfo = content.experience;
+    const content = useContent();
+    const { editMode } = useEditMode();
+    const ExperienceInfo = content.experience.filter((item) => isItemVisible(item, editMode));
     const size=useMatches({
         xs:15,
         md:20,

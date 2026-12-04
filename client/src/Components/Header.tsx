@@ -3,9 +3,10 @@ import SideBar from "./SideBar";
 import { useMediaQuery } from "@mantine/hooks";
 import { em } from "@mantine/core";
 import { useEffect, useState } from "react";
+import { useContent } from "../context/ContentContext";
+import { DEFAULT_NAVIGATION } from "../types/content";
 
-const links=["About","Education","Skills","Projects","Experience","Contact"];
-const navLinks=(col:Boolean, clicked:any)=>{
+const navLinks = (col: Boolean, clicked: any, links: string[]) => {
     const handleClick=()=>{
         if(clicked)clicked();
     }
@@ -15,6 +16,8 @@ const navLinks=(col:Boolean, clicked:any)=>{
 }
 
 const Header=()=>{
+    const { navigation } = useContent();
+    const links = navigation?.length ? navigation : [...DEFAULT_NAVIGATION];
     const isMobile = useMediaQuery(`(max-width: ${em(476)})`);
     const [show, setShow] = useState(true);
     const [lastScrollY, setLastScrollY] = useState(0);
@@ -35,12 +38,11 @@ return (
         
         <IconHexagonLetterT className="z-10" size={isMobile?45:60} color="#64FFDA" stroke={1.25}/>
         <div className="bs:flex gap-8 hidden">
-            {navLinks(false, null)}
+            {navLinks(false, null, links)}
         </div>
-        <SideBar/>
+        <SideBar links={links}/>
     </nav>
 );
 }
 export default Header;
 export {navLinks};
-

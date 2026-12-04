@@ -8,10 +8,13 @@ import toast from "react-hot-toast";
 import { getApiBase } from "../api/config";
 import { useContent } from "../context/ContentContext";
 import { getSocialIcon } from "../utils/socialIcons";
+import { isItemVisible } from "../utils/visibility";
+import { useEditMode } from "../admin/visual/EditModeContext";
 
 const Contact = () => {
-  const { content } = useContent();
-  const socialLinks = content.socialLinks;
+  const content = useContent();
+  const { editMode } = useEditMode();
+  const socialLinks = content.socialLinks.filter((link) => isItemVisible(link, editMode));
   const form = {
     name: "",
     email: "",

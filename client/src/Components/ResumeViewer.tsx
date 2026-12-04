@@ -5,7 +5,7 @@ import { useContent } from "../context/ContentContext";
 import { resolveResumeUrl } from "../utils/media";
 
 const ResumeViewer = (props: any) => {
-    const { content } = useContent();
+    const content = useContent();
     const Info = content.info;
     const resumeUrl = resolveResumeUrl(Info.resumeUrl);
     const btn=useMatches({

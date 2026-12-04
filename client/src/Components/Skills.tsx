@@ -3,7 +3,7 @@ import { useContent } from "../context/ContentContext";
 import { groupTechnologiesByCategory } from "../utils/technologies";
 
 const Skills=()=>{
-    const { content } = useContent();
+    const content = useContent();
     const groups = groupTechnologiesByCategory(content.technologies);
     return <div className="px-16 md-mx:px-6 my-10 font-mono" id="Skills">
             <h1 className="text-4xl sm-mx:text-3xl xs-mx:text-2xl mb-10 font-bold text-center text-white"><span className="text-primaryColor"></span>Skills</h1>

@@ -1,70 +1,175 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import type { PortfolioContent } from "../types/content";
+import { fetchPublishedContent, publishContent, resetPublishedContent } from "../api/contentApi";
+import { logoutAdminApi } from "../api/adminAuth";
+import defaultContent from "../data/defaultContent";
 import {
+  clearDraftLocal,
   isAdminLoggedIn,
-  loadContent,
-  logoutAdmin,
+  loadDraftLocal,
   markAdminSession,
-  resetContent,
-  saveContent,
+  normalizeContent,
+  saveDraftLocal,
+  setAdminToken,
 } from "../utils/contentStore";
 
 type ContentContextValue = {
-  content: PortfolioContent;
+  published: PortfolioContent;
+  draft: PortfolioContent;
+  hasDraft: boolean;
   ready: boolean;
-  updateContent: (next: PortfolioContent) => void;
-  restoreDefaults: () => void;
   loggedIn: boolean;
-  completeLogin: () => void;
-  logout: () => void;
+  saveDraftLocalOnly: (next: PortfolioContent) => void;
+  publishDraft: () => Promise<void>;
+  discardDraft: () => void;
+  restoreDefaults: () => Promise<void>;
+  completeLogin: (token?: string) => void;
+  logout: () => Promise<void>;
 };
 
-const ContentContext = createContext<ContentContextValue | null>(null);
+const ContentApiContext = createContext<ContentContextValue | null>(null);
+const DisplayContentContext = createContext<PortfolioContent | null>(null);
 
 export function ContentProvider({ children }: { children: React.ReactNode }) {
-  const [content, setContent] = useState<PortfolioContent>(() => loadContent());
+  const [published, setPublished] = useState<PortfolioContent>(() => structuredClone(defaultContent));
+  const [draft, setDraft] = useState<PortfolioContent>(() => loadDraftLocal() ?? structuredClone(defaultContent));
+  const [hasDraft, setHasDraft] = useState(() => loadDraftLocal() !== null);
+  const [ready, setReady] = useState(false);
   const [loggedIn, setLoggedIn] = useState(() => isAdminLoggedIn());
-  const [ready] = useState(true);
 
-  const updateContent = useCallback((next: PortfolioContent) => {
-    saveContent(next);
-    setContent(next);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const remote = await fetchPublishedContent();
+        if (cancelled) return;
+        const normalized = normalizeContent(remote);
+        setPublished(normalized);
+        const existingDraft = loadDraftLocal();
+        if (!existingDraft) {
+          setDraft(normalized);
+        }
+      } catch {
+        if (!cancelled) {
+          const fallback = normalizeContent(defaultContent);
+          setPublished(fallback);
+          if (!loadDraftLocal()) setDraft(fallback);
+        }
+      } finally {
+        if (!cancelled) setReady(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const restoreDefaults = useCallback(() => {
-    setContent(resetContent());
+  const saveDraftLocalOnly = useCallback((next: PortfolioContent) => {
+    const normalized = normalizeContent(next);
+    saveDraftLocal(normalized);
+    setDraft(normalized);
+    setHasDraft(true);
   }, []);
 
-  const completeLogin = useCallback(() => {
-    markAdminSession();
+  const publishDraft = useCallback(async () => {
+    const normalized = normalizeContent(draft);
+    const next = await publishContent(normalized);
+    const merged = normalizeContent(next);
+    setPublished(merged);
+    setDraft(merged);
+    clearDraftLocal();
+    setHasDraft(false);
+  }, [draft]);
+
+  const discardDraft = useCallback(() => {
+    clearDraftLocal();
+    setDraft(structuredClone(published));
+    setHasDraft(false);
+  }, [published]);
+
+  const restoreDefaults = useCallback(async () => {
+    const next = await resetPublishedContent();
+    const merged = normalizeContent(next);
+    setPublished(merged);
+    setDraft(merged);
+    clearDraftLocal();
+    setHasDraft(false);
+  }, []);
+
+  const completeLogin = useCallback((token?: string) => {
+    if (token) setAdminToken(token);
+    else markAdminSession();
     setLoggedIn(true);
   }, []);
 
-  const logout = useCallback(() => {
-    logoutAdmin();
+  const logout = useCallback(async () => {
+    await logoutAdminApi();
     setLoggedIn(false);
   }, []);
 
-  const value = useMemo(
+  const apiValue = useMemo(
     () => ({
-      content,
+      published,
+      draft,
+      hasDraft,
       ready,
-      updateContent,
-      restoreDefaults,
       loggedIn,
+      saveDraftLocalOnly,
+      publishDraft,
+      discardDraft,
+      restoreDefaults,
       completeLogin,
       logout,
     }),
-    [content, ready, updateContent, restoreDefaults, loggedIn, completeLogin, logout]
+    [
+      published,
+      draft,
+      hasDraft,
+      ready,
+      loggedIn,
+      saveDraftLocalOnly,
+      publishDraft,
+      discardDraft,
+      restoreDefaults,
+      completeLogin,
+      logout,
+    ]
   );
 
-  return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;
+  return (
+    <ContentApiContext.Provider value={apiValue}>
+      <DisplayContentContext.Provider value={published}>{children}</DisplayContentContext.Provider>
+    </ContentApiContext.Provider>
+  );
+}
+
+export function ContentOverrideProvider({
+  content,
+  children,
+}: {
+  content: PortfolioContent;
+  children: React.ReactNode;
+}) {
+  return (
+    <DisplayContentContext.Provider value={content}>{children}</DisplayContentContext.Provider>
+  );
+}
+
+export function useContentApi() {
+  const ctx = useContext(ContentApiContext);
+  if (!ctx) throw new Error("useContentApi must be used within ContentProvider");
+  return ctx;
 }
 
 export function useContent() {
-  const ctx = useContext(ContentContext);
-  if (!ctx) {
-    throw new Error("useContent must be used within ContentProvider");
-  }
-  return ctx;
+  const display = useContext(DisplayContentContext);
+  const api = useContentApi();
+  return display ?? api.published;
 }

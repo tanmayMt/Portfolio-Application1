@@ -1,4 +1,5 @@
 import type { PortfolioContent, TechnologyItem } from "../types/content";
+import { DEFAULT_NAVIGATION } from "../types/content";
 import { newTechnologyId } from "../utils/technologies";
 
 const LEGACY_SKILL_GROUPS: { title: string; skills: string[] }[] = [
@@ -56,6 +57,7 @@ function buildDefaultTechnologies(): TechnologyItem[] {
 }
 
 const defaultContent: PortfolioContent = {
+  navigation: [...DEFAULT_NAVIGATION],
   info: {
     name: "Tanmay Samanta",
     email: "tanmoy587d@gmail.com",
