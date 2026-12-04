@@ -7,6 +7,8 @@ import Particles from "./magicui/Particles";
 import { NeonGradientCard } from "./magicui/neon-gradient-card";
 import { useContent } from "../context/ContentContext";
 import { resolveMedia, resolveResumeUrl } from "../utils/media";
+import CmsEditable from "../admin/visual/CmsEditable";
+
 const About = () => {
     const content = useContent();
     const Info = content.info;
@@ -32,12 +34,32 @@ const About = () => {
                 />
                 <div className="bs:ml-10 bs:w-3/5 flex flex-col lg-mx:gap-3  bs-mx:items-center">
                     <div className="text-primaryColor text-3xl lg-mx:text-2xl xs-mx:text-xl xsm-mx:text-lg">Hi, I am</div>
-                    <div className="text-white text-[4.25rem] font-extrabold lg-mx:text-5xl sm-mx:text-4xl xs-mx:text-3xl xsm-mx:text-[27px]">{Info.name}</div>
-                    <div className="text-white text-4xl flex font-semibold lg-mx:text-[27px] sm-mx:text-2xl xs-mx:text-xl xsm-mx:text-lg">I'm a&nbsp;<span className="text-primaryColor"><Typewriter options={{ strings: Info.stack, autoStart: true, loop: true, 
-                        delay: 3, // Speed up typing (default is 50ms)
-                        deleteSpeed: 2, // Speed up deleting
-                    }} /> </span></div>
-                    <div className="text-textColor text-xl w-[90%] text-justify my-8 lg-mx:my-0 font-semibold lg-mx:text-base sm-mx:text-sm xs-mx:text-xs">{Info.bio}</div>
+                    <CmsEditable
+                        path="info.name"
+                        label="Name"
+                        kind="text"
+                        className="text-white text-[4.25rem] font-extrabold lg-mx:text-5xl sm-mx:text-4xl xs-mx:text-3xl xsm-mx:text-[27px]"
+                    >
+                        {Info.name}
+                    </CmsEditable>
+                    <CmsEditable
+                        path="info.stack"
+                        label="Stack titles"
+                        className="text-white text-4xl flex font-semibold lg-mx:text-[27px] sm-mx:text-2xl xs-mx:text-xl xsm-mx:text-lg"
+                    >
+                        I'm a&nbsp;<span className="text-primaryColor"><Typewriter options={{ strings: Info.stack, autoStart: true, loop: true, 
+                        delay: 3,
+                        deleteSpeed: 2,
+                    }} /> </span>
+                    </CmsEditable>
+                    <CmsEditable
+                        path="info.bio"
+                        label="Bio"
+                        kind="text"
+                        className="text-textColor text-xl w-[90%] text-justify my-8 lg-mx:my-0 font-semibold lg-mx:text-base sm-mx:text-sm xs-mx:text-xs"
+                    >
+                        {Info.bio}
+                    </CmsEditable>
                     <div className="xs-mx:w-[90%] flex gap-3 xs-mx:justify-between">
                         <Button onClick={open} className="focus-visible:!outline-none !text-bgColor !w-fit xs-mx:!w-[46%]" size={btn} variant="filled" color="#64FFDA">Check Resume</Button>
                         <Button component="a" href={resumeUrl} download={Info.name} className="focus-visible:!outline-none !text-primaryColor !w-fit xs-mx:!w-[46%]" size={btn} variant="outline" color="#64FFDA" rightSection={<IconDownload size={20} />}>Download</Button>
@@ -45,8 +67,9 @@ const About = () => {
                 </div>
                 <div className="h-fit flex justify-center items-center rounded-full bs:mr-10 w-fit">
                     <NeonGradientCard className="w-[325px] h-[325px] lg-mx:w-64 lg-mx:h-64 xsm-mx:w-56 xsm-mx:h-56 items-center justify-center text-center">
-                        <img className="w-full h-full rounded-full" src={resolveMedia(Info.profileImage)} alt="profile" />
-
+                        <CmsEditable path="info.profileImage" label="Profile photo" kind="image" className="w-full h-full rounded-full">
+                            <img className="w-full h-full rounded-full" src={resolveMedia(Info.profileImage)} alt="profile" />
+                        </CmsEditable>
                     </NeonGradientCard>
                 </div>
             </div>

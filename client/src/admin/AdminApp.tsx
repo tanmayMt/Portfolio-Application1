@@ -15,10 +15,16 @@ import TechnologiesSection from "./sections/TechnologiesSection";
 import VisualEditorSection from "./visual/VisualEditorSection";
 import "./admin.css";
 
-function SectionBody({ section }: { section: AdminSection }) {
+function SectionBody({
+  section,
+  onSectionChange,
+}: {
+  section: AdminSection;
+  onSectionChange: (s: AdminSection) => void;
+}) {
   switch (section) {
     case "dashboard":
-      return <DashboardSection />;
+      return <DashboardSection onOpenVisual={() => onSectionChange("visual")} />;
     case "visual":
       return <VisualEditorSection />;
     case "profile":
@@ -71,7 +77,7 @@ export default function AdminApp() {
         onSectionChange={setSection}
         hideToolbar={section === "visual"}
       >
-        <SectionBody section={section} />
+        <SectionBody section={section} onSectionChange={setSection} />
       </AdminShell>
     </>
   );

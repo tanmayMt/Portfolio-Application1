@@ -50,8 +50,14 @@
   font-size: 0.875rem;
 }
 
-.admin-btn-primary:hover {
+.admin-btn-primary:hover:not(:disabled) {
   background: var(--admin-accent-hover);
+}
+
+.admin-btn-primary:disabled,
+.admin-btn-ghost:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .admin-btn-ghost {
@@ -60,9 +66,13 @@
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
   color: var(--admin-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
 }
 
-.admin-btn-ghost:hover {
+.admin-btn-ghost:hover:not(:disabled) {
   border-color: var(--admin-accent);
   color: var(--admin-text);
 }
@@ -83,9 +93,17 @@
   vertical-align: middle;
 }
 
+.admin-table tr:hover td {
+  background: rgba(15, 23, 42, 0.55);
+}
+
 .cms-editable-wrap {
   position: relative;
   border-radius: 8px;
+}
+
+.cms-editable-wrap.is-editable {
+  cursor: pointer;
 }
 
 .cms-editable-wrap.is-editable:hover {
@@ -96,4 +114,28 @@
 .cms-editable-wrap.is-selected {
   outline: 2px solid #3b82f6;
   outline-offset: 4px;
+}
+
+.cms-editable-wrap.is-editable:hover::after,
+.cms-editable-wrap.is-selected::after {
+  content: attr(data-cms-label);
+  position: absolute;
+  top: -0.55rem;
+  left: 0.5rem;
+  z-index: 30;
+  background: #3b82f6;
+  color: white;
+  font-size: 10px;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.cms-editable-text {
+  display: inline;
+  min-width: 1ch;
 }

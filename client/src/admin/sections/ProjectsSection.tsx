@@ -4,6 +4,7 @@ import type { ProjectItem } from "../../types/content";
 import { newItemId } from "../../utils/ids";
 import { resolveMedia } from "../../utils/media";
 import ActionMenu from "../components/ActionMenu";
+import ConfirmModal from "../components/ConfirmModal";
 import ImageDropzone from "../components/ImageDropzone";
 import SideDrawer from "../components/SideDrawer";
 import { useAdminDraft } from "../hooks/useAdminDraft";
@@ -16,6 +17,7 @@ export default function ProjectsSection() {
   const [filter, setFilter] = useState<"all" | "visible" | "hidden">("all");
   const [editing, setEditing] = useState<ProjectItem | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     return draft.projects.filter((p) => {
@@ -155,11 +157,7 @@ export default function ProjectsSection() {
                         {
                           label: "Delete",
                           danger: true,
-                          onClick: () =>
-                            setDraft({
-                              ...draft,
-                              projects: draft.projects.filter((p) => p.id !== project.id),
-                            }),
+                          onClick: () => setDeleteId(project.id || null),
                         },
                       ]}
                     />
@@ -236,6 +234,22 @@ export default function ProjectsSection() {
           </>
         )}
       </SideDrawer>
+
+      <ConfirmModal
+        open={Boolean(deleteId)}
+        title="Delete project?"
+        message="This removes the project from your draft. Publish to apply on the live site."
+        confirmLabel="Delete"
+        danger
+        onCancel={() => setDeleteId(null)}
+        onConfirm={() => {
+          setDraft({
+            ...draft,
+            projects: draft.projects.filter((p) => p.id !== deleteId),
+          });
+          setDeleteId(null);
+        }}
+      />
     </div>
   );
 }

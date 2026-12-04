@@ -3,6 +3,7 @@ import { IconGripVertical, IconPlus, IconSearch } from "@tabler/icons-react";
 import { newTechnologyId } from "../../utils/technologies";
 import { resolveSkillLogo, SKILL_ICON_OPTIONS } from "../../utils/skillIcons";
 import ActionMenu from "../components/ActionMenu";
+import ConfirmModal from "../components/ConfirmModal";
 import ImageDropzone from "../components/ImageDropzone";
 import SideDrawer from "../components/SideDrawer";
 import { useAdminDraft } from "../hooks/useAdminDraft";
@@ -15,6 +16,7 @@ export default function TechnologiesSection() {
   const [category, setCategory] = useState("all");
   const [editing, setEditing] = useState<TechnologyItem | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const categories = useMemo(
     () => Array.from(new Set(draft.technologies.map((t) => t.category))).sort(),
@@ -140,11 +142,7 @@ export default function TechnologiesSection() {
                         {
                           label: "Delete",
                           danger: true,
-                          onClick: () =>
-                            setDraft({
-                              ...draft,
-                              technologies: draft.technologies.filter((t) => t.id !== tech.id),
-                            }),
+                          onClick: () => setDeleteId(tech.id),
                         },
                       ]}
                     />
@@ -207,6 +205,22 @@ export default function TechnologiesSection() {
           </>
         )}
       </SideDrawer>
+
+      <ConfirmModal
+        open={Boolean(deleteId)}
+        title="Delete technology?"
+        message="This removes the technology from your draft. Publish to apply on the live site."
+        confirmLabel="Delete"
+        danger
+        onCancel={() => setDeleteId(null)}
+        onConfirm={() => {
+          setDraft({
+            ...draft,
+            technologies: draft.technologies.filter((t) => t.id !== deleteId),
+          });
+          setDeleteId(null);
+        }}
+      />
     </div>
   );
 }

@@ -1,41 +1,43 @@
 import React, { useMemo, useState } from "react";
 import { IconGripVertical, IconPlus, IconSearch } from "@tabler/icons-react";
-import { newItemId } from "../../utils/ids";
 import ActionMenu from "../components/ActionMenu";
+import ConfirmModal from "../components/ConfirmModal";
 import SideDrawer from "../components/SideDrawer";
 import { useAdminDraft } from "../hooks/useAdminDraft";
-import { csv, fromCsv } from "../utils/formHelpers";
 import { reorderList } from "../utils/reorder";
 import type { EducationItem, ExperienceItem, SocialLink } from "../../types/content";
 
 type ListKey = "experience" | "education" | "socialLinks";
+type ListItem = ExperienceItem | EducationItem | SocialLink;
 
 type Props = {
   listKey: ListKey;
   title: string;
-  createEmpty: () => ExperienceItem | EducationItem | SocialLink;
-  renderFields: (
-    item: ExperienceItem | EducationItem | SocialLink,
-    setItem: (next: ExperienceItem | EducationItem | SocialLink) => void
-  ) => React.ReactNode;
-  getLabel: (item: ExperienceItem | EducationItem | SocialLink) => string;
+  createEmpty: () => ListItem;
+  renderFields: (item: ListItem, setItem: (next: ListItem) => void) => React.ReactNode;
+  getLabel: (item: ListItem) => string;
 };
 
 export default function ListCrudSection({ listKey, title, createEmpty, renderFields, getLabel }: Props) {
   const { draft, setDraft } = useAdminDraft();
   const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<"all" | "visible" | "hidden">("all");
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [draftItem, setDraftItem] = useState<ExperienceItem | EducationItem | SocialLink | null>(null);
+  const [draftItem, setDraftItem] = useState<ListItem | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  const items = draft[listKey] as (ExperienceItem | EducationItem | SocialLink)[];
+  const items = draft[listKey] as ListItem[];
   const filtered = useMemo(() => {
-    if (!query.trim()) return items;
-    const q = query.toLowerCase();
-    return items.filter((item) => getLabel(item).toLowerCase().includes(q));
-  }, [items, query, getLabel]);
+    return items.filter((item) => {
+      if (filter === "visible" && item.hidden) return false;
+      if (filter === "hidden" && !item.hidden) return false;
+      if (!query.trim()) return true;
+      return getLabel(item).toLowerCase().includes(query.toLowerCase());
+    });
+  }, [items, query, getLabel, filter]);
 
-  const openEdit = (item: ExperienceItem | EducationItem | SocialLink) => {
+  const openEdit = (item: ListItem) => {
     setEditingId(item.id || null);
     setDraftItem({ ...item });
   };
@@ -54,6 +56,12 @@ export default function ListCrudSection({ listKey, title, createEmpty, renderFie
     openEdit(item);
   };
 
+  const confirmDelete = () => {
+    if (!deleteId) return;
+    setDraft({ ...draft, [listKey]: items.filter((item) => item.id !== deleteId) });
+    setDeleteId(null);
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
@@ -66,6 +74,15 @@ export default function ListCrudSection({ listKey, title, createEmpty, renderFie
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
+        <select
+          className="admin-input w-auto"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value as typeof filter)}
+        >
+          <option value="all">All</option>
+          <option value="visible">Visible</option>
+          <option value="hidden">Hidden</option>
+        </select>
         <button type="button" className="admin-btn-primary flex items-center gap-1" onClick={add}>
           <IconPlus size={16} /> Add
         </button>
@@ -97,7 +114,7 @@ export default function ListCrudSection({ listKey, title, createEmpty, renderFie
                   }}
                 >
                   <td>
-                    <IconGripVertical size={16} className="text-[var(--admin-muted)]" />
+                    <IconGripVertical size={16} className="text-[var(--admin-muted)] cursor-grab" />
                   </td>
                   <td>
                     <button type="button" className="hover:text-[var(--admin-accent)]" onClick={() => openEdit(item)}>
@@ -125,13 +142,19 @@ export default function ListCrudSection({ listKey, title, createEmpty, renderFie
                       actions={[
                         { label: "Edit", onClick: () => openEdit(item) },
                         {
-                          label: "Delete",
-                          danger: true,
+                          label: item.hidden ? "Show" : "Hide",
                           onClick: () =>
                             setDraft({
                               ...draft,
-                              [listKey]: items.filter((x) => x.id !== item.id),
+                              [listKey]: items.map((x) =>
+                                x.id === item.id ? { ...x, hidden: !x.hidden } : x
+                              ),
                             }),
+                        },
+                        {
+                          label: "Delete",
+                          danger: true,
+                          onClick: () => setDeleteId(item.id || null),
                         },
                       ]}
                     />
@@ -158,6 +181,16 @@ export default function ListCrudSection({ listKey, title, createEmpty, renderFie
       >
         {draftItem && renderFields(draftItem, setDraftItem)}
       </SideDrawer>
+
+      <ConfirmModal
+        open={Boolean(deleteId)}
+        title={`Delete ${title.slice(0, -1).toLowerCase()}?`}
+        message="This removes the item from your draft. Publish to apply on the live site."
+        confirmLabel="Delete"
+        danger
+        onCancel={() => setDeleteId(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

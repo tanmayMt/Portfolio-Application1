@@ -75,21 +75,26 @@ import { IconSchool } from "@tabler/icons-react";
 import { useContent } from "../context/ContentContext";
 import { isItemVisible } from "../utils/visibility";
 import { useEditMode } from "../admin/visual/EditModeContext";
+import CmsEditable from "../admin/visual/CmsEditable";
+import type { EducationItem } from "../types/content";
 
-const TimelineItem = (items: any) => {
+const TimelineItem = (items: EducationItem[], all: EducationItem[]) => {
     const size = useMatches({
         xs: 15,
         md: 20,
     });
 
-    return items.map((item: any, index: number) => (
+    return items.map((item, index) => {
+        const pathIndex = all.findIndex((x) => (x.id && item.id ? x.id === item.id : x === item));
+        return (
         <Timeline.Item
             data-aos="fade-right"
             data-aos-duration="800"
-            key={index}
+            key={item.id || index}
             className="!pt-10 !mb-4 sm-mx:!p-1"
             bullet={<IconSchool className="!text-educationBulletColor" size={size} />}
         >
+            <CmsEditable path={`education.${pathIndex}`} label={item.degree || "Education"}>
             <div className="border shadow-[0_0_15px_0_#FFA72650] hover:-translate-y-2 transition-transform duration-300 ease-in-out flex flex-col gap-4 border-educationBorderColor bg-educationBg p-6 rounded-xl sm-mx:p-3">
                 <div className="text-educationTitleColor text-2xl font-bold sm-mx:text-xl xs-mx:text-lg">
                     {item.degree}
@@ -108,8 +113,9 @@ const TimelineItem = (items: any) => {
                     </div>
                 )}
             </div>
+            </CmsEditable>
         </Timeline.Item>
-    ));
+    )});
 };
 
 const Education = () => {
@@ -134,7 +140,7 @@ const Education = () => {
                 Education
             </h1>
             <Timeline color="#FFA726" active={2} bulletSize={dot} lineWidth={3}>
-                {TimelineItem(EducationInfo)}
+                {TimelineItem(EducationInfo, content.education)}
                 <Timeline.Item
                     bullet={<IconSchool className="!text-educationBulletColor" size={size} />}
                 ></Timeline.Item>
