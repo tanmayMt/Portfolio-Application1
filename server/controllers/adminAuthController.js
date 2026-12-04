@@ -1,5 +1,5 @@
 const {
-  createTransporter,
+  sendMail,
   getEmailConfig,
   getAdminOtpEmail,
 } = require("../utils/mailer");
@@ -11,11 +11,22 @@ function getAdminPassword() {
 }
 
 function authErrorMessage(error) {
-  const isAuth =
-    error && (error.code === "EAUTH" || error.responseCode === 535);
-  return isAuth
-    ? "Gmail login failed. Use a Google App Password in EMAIL_PASS."
-    : "Failed to send OTP email.";
+  if (error && (error.code === "EAUTH" || error.responseCode === 535)) {
+    return "Gmail login failed. Use a Google App Password in EMAIL_PASS.";
+  }
+  if (error && error.code === "RESEND_ERROR") {
+    return error.message || "Resend rejected the email. Check RESEND_API_KEY / RESEND_FROM.";
+  }
+  const timedOut =
+    error &&
+    (error.code === "ETIMEDOUT" ||
+      error.code === "ESOCKET" ||
+      error.name === "AbortError" ||
+      /timeout|aborted/i.test(String(error.message || "")));
+  if (timedOut) {
+    return "Email send timed out. On Render, set RESEND_API_KEY (HTTPS) — Gmail SMTP is often blocked.";
+  }
+  return "Failed to send OTP email.";
 }
 
 /**
@@ -34,12 +45,14 @@ const requestOtp = async (req, res) => {
 
   try {
     const { challengeId, otp } = otpStore.createChallenge();
-    const transporter = createTransporter();
     const to = getAdminOtpEmail();
     const { emailUser } = getEmailConfig();
+    const usingResend = Boolean(String(process.env.RESEND_API_KEY || "").trim());
 
-    await transporter.sendMail({
-      from: `"Portfolio Admin" <${emailUser}>`,
+    await sendMail({
+      from: usingResend
+        ? undefined
+        : `"Portfolio Admin" <${emailUser}>`,
       to,
       subject: "Portfolio Admin Login OTP",
       text: `Your admin login OTP is: ${otp}\n\nThis code expires in 10 minutes.`,
@@ -63,18 +76,13 @@ const requestOtp = async (req, res) => {
     if (error.code === "EMAIL_NOT_CONFIGURED") {
       return res.status(503).json({
         success: false,
-        message: "Email service is not configured on the server.",
+        message:
+          "Email is not configured. On Render add RESEND_API_KEY (recommended). Locally you can use EMAIL_USER + EMAIL_PASS.",
       });
     }
-    const timedOut =
-      error.code === "ETIMEDOUT" ||
-      error.code === "ESOCKET" ||
-      /timeout/i.test(String(error.message || ""));
     res.status(500).json({
       success: false,
-      message: timedOut
-        ? "Could not reach Gmail SMTP from the server (timeout). Check Render outbound SMTP / EMAIL_PASS App Password."
-        : authErrorMessage(error),
+      message: authErrorMessage(error),
     });
   }
 };

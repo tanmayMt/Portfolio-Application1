@@ -1,12 +1,11 @@
-const nodemailer = require("nodemailer");
-
 /**
  * POST /contact
  * Body: { name, email, phone, message }
  */
 const {
-  createTransporter,
+  sendMail,
   getEmailConfig,
+  isEmailConfigured,
 } = require("../utils/mailer");
 
 const sendEmail = async (req, res) => {
@@ -19,27 +18,25 @@ const sendEmail = async (req, res) => {
     });
   }
 
-  const { emailUser } = getEmailConfig();
-  if (!emailUser || !process.env.EMAIL_PASS) {
-    console.error("EMAIL_USER / EMAIL_PASS are not set");
+  if (!isEmailConfigured()) {
+    console.error("Email not configured (RESEND_API_KEY or EMAIL_USER/EMAIL_PASS)");
     return res.status(503).json({
       success: false,
       message: "Email service is not configured on the server.",
     });
   }
 
+  const { emailUser } = getEmailConfig();
   const toAddress = (
     process.env.EMAIL_TO ||
     process.env.EMAIL_USER_MY ||
     emailUser
   ).trim();
+  const usingResend = Boolean(String(process.env.RESEND_API_KEY || "").trim());
 
   try {
-    const transporter = createTransporter();
-    await transporter.verify();
-
-    const mailOptions = {
-      from: `"Portfolio Contact" <${emailUser}>`,
+    await sendMail({
+      from: usingResend ? undefined : `"Portfolio Contact" <${emailUser}>`,
       to: toAddress,
       replyTo: email,
       subject: `New Contact Request from ${name} via Portfolio`,
@@ -58,9 +55,7 @@ const sendEmail = async (req, res) => {
           </footer>
         </div>
       `,
-    };
-
-    await transporter.sendMail(mailOptions);
+    });
     res.status(200).json({ success: true, message: "Message sent successfully!" });
   } catch (error) {
     console.error("Error sending contact email:", error);
@@ -78,7 +73,9 @@ const sendEmail = async (req, res) => {
       success: false,
       message: isAuth
         ? "Gmail login failed. Check EMAIL_USER and EMAIL_PASS (Google App Password, no spaces)."
-        : "Error sending message. Please try again later.",
+        : error.code === "RESEND_ERROR"
+          ? error.message || "Resend rejected the email."
+          : "Error sending message. Please try again later.",
     });
   }
 };
