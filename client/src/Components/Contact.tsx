@@ -69,7 +69,7 @@ const Contact = () => {
       if (!axiosErr.response) {
         msg =
           "Cannot reach the server. Check that the backend is running and REACT_APP_API_URL is set correctly.";
-      } else if (status === 403 || status === 500 && !serverMsg) {
+      } else if (status === 403 || (status === 500 && !serverMsg)) {
         msg = serverMsg || "Server error. Check backend logs and CORS/EMAIL settings.";
       }
       toast.error(msg);
