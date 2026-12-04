@@ -59,16 +59,22 @@ const requestOtp = async (req, res) => {
       challengeId,
     });
   } catch (error) {
-    console.error("Admin OTP send error:", error);
+    console.error("Admin OTP send error:", error && error.code, error && error.message);
     if (error.code === "EMAIL_NOT_CONFIGURED") {
       return res.status(503).json({
         success: false,
         message: "Email service is not configured on the server.",
       });
     }
+    const timedOut =
+      error.code === "ETIMEDOUT" ||
+      error.code === "ESOCKET" ||
+      /timeout/i.test(String(error.message || ""));
     res.status(500).json({
       success: false,
-      message: authErrorMessage(error),
+      message: timedOut
+        ? "Could not reach Gmail SMTP from the server (timeout). Check Render outbound SMTP / EMAIL_PASS App Password."
+        : authErrorMessage(error),
     });
   }
 };
